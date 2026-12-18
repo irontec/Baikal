@@ -7,12 +7,9 @@
 		<base href="{{ baseurl }}" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-		<!-- Le styles -->
-		<link href="res/core/TwitterBootstrap/css/bootstrap.css" rel="stylesheet" />
-		<link href="res/core/BaikalAdmin/GlyphiconsPro/glyphpro.css" rel="stylesheet" />
-		<link href="res/core/BaikalAdmin/GlyphiconsPro/glyphpro-2x.css" rel="stylesheet" />
-		<link href="res/core/BaikalAdmin/Templates/Page/style.css" rel="stylesheet" />
-		<link href="res/core/TwitterBootstrap/css/bootstrap-responsive.css" rel="stylesheet" />
+		<link href="res/core/Bootstrap/css/bootstrap.min.css?v={{ baikalversion }}" rel="stylesheet" />
+        <link href="res/core/FontAwesome/css/all.min.css?v={{ baikalversion }}" rel="stylesheet" />
+		<link href="res/core/BaikalAdmin/Templates/Page/style.css?v={{ baikalversion }}" rel="stylesheet" />
 
 		{{ head }}
 	</head>
@@ -23,13 +20,10 @@
 			{{ Payload }}
 		</div> <!-- /container -->
 
-		<!-- Le javascript
-		================================================== -->
 		<!-- Placed at the end of the document so the pages load faster -->
-		<script src="res/core/TwitterBootstrap/js/jquery-3.1.0.min.js"></script>
-		<script src="res/core/TwitterBootstrap/js/jquery.color-2.2.0.min.js"></script>
-		<script src="res/core/TwitterBootstrap/js/bootstrap.min.js"></script>
-		<script src="res/core/BaikalAdmin/main.js"></script>
+		<script src="res/core/JQuery/jquery.min.js?v={{ baikalversion }}"></script>
+		<script src="res/core/Bootstrap/js/bootstrap.bundle.min.js?v={{ baikalversion }}"></script>
+		<script src="res/core/BaikalAdmin/main.js?v={{ baikalversion }}"></script>
 		{{ javascript }}
 	</body>
 </html>

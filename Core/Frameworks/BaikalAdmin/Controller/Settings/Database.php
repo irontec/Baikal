@@ -104,6 +104,7 @@ class Database extends \Flake\Core\Controller {
             $oMorpho->remove("mysql_dbname");
             $oMorpho->remove("mysql_username");
             $oMorpho->remove("mysql_password");
+            $oMorpho->remove("mysql_ca_cert");
         }
 
         if (!$bPgSQL) {
@@ -127,6 +128,7 @@ class Database extends \Flake\Core\Controller {
             $sDbName = $oForm->modelInstance()->get("{$dbBackendPrefix}_dbname");
             $sUsername = $oForm->modelInstance()->get("{$dbBackendPrefix}_username");
             $sPassword = $oForm->modelInstance()->get("{$dbBackendPrefix}_password");
+            $sCaCert = $oForm->modelInstance()->get("{$dbBackendPrefix}_ca_cert");
 
             try {
                 $oDB = (($oForm->modelInstance()->get("backend")) == 'pgsql'
@@ -139,7 +141,8 @@ class Database extends \Flake\Core\Controller {
                     $sHost,
                     $sDbName,
                     $sUsername,
-                    $sPassword
+                    $sPassword,
+                    $sCaCert
                 );
             } catch (\Exception $e) {
                 $sMessage = "<strong>{$dbBackendName} error:</strong> " . $e->getMessage();
@@ -148,6 +151,7 @@ class Database extends \Flake\Core\Controller {
                 $oForm->declareError($oMorpho->element("{$dbBackendPrefix}_dbname"));
                 $oForm->declareError($oMorpho->element("{$dbBackendPrefix}_username"));
                 $oForm->declareError($oMorpho->element("{$dbBackendPrefix}_password"));
+                $oForm->declareError($oMorpho->element("{$dbBackendPrefix}_ca_cert"));
 
                 return;
             }
@@ -167,14 +171,14 @@ class Database extends \Flake\Core\Controller {
             try {
                 # Asserting DB file is writable
                 if (file_exists($sFile) && !is_writable($sFile)) {
-                    $sMessage = "DB file is not writable. Please give write permissions on file <span style='font-family: monospace'>" . $sFile . "</span>";
+                    $sMessage = "DB file is not writable. Please give write permissions on file <span style='font-family: monospace'>" . htmlspecialchars($sFile) . "</span>";
                     $oForm->declareError($oMorpho->element("sqlite_file"), $sMessage);
 
                     return;
                 }
                 # Asserting DB directory is writable
                 if (!is_writable(dirname($sFile))) {
-                    $sMessage = "The <em>FOLDER</em> containing the DB file is not writable, and it has to.<br />Please give write permissions on folder <span style='font-family: monospace'>" . dirname($sFile) . "</span>";
+                    $sMessage = "The <em>FOLDER</em> containing the DB file is not writable, and it has to.<br />Please give write permissions on folder <span style='font-family: monospace'>" . htmlspecialchars(dirname($sFile)) . "</span>";
                     $oForm->declareError($oMorpho->element("sqlite_file"), $sMessage);
 
                     return;
@@ -200,7 +204,7 @@ class Database extends \Flake\Core\Controller {
             } catch (\Exception $e) {
                 $oForm->declareError(
                     $oMorpho->element("sqlite_file"),
-                    "Baïkal was not able to establish a connexion to the SQLite database as configured.<br />SQLite says: " . $e->getMessage() . (string) $e
+                    "Baïkal was not able to establish a connection to the SQLite database as configured.<br />SQLite says: " . $e->getMessage() . (string) $e
                 );
             }
         }
