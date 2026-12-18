@@ -43,6 +43,7 @@ class Database extends \Flake\Core\Controller {
             $this->oModel->set('mysql_dbname', PROJECT_DB_MYSQL_DBNAME);
             $this->oModel->set('mysql_username', PROJECT_DB_MYSQL_USERNAME);
             $this->oModel->set('mysql_password', PROJECT_DB_MYSQL_PASSWORD);
+            $this->oModel->set('mysql_ca_cert', PROJECT_DB_MYSQL_CA_CERT);
             $this->oModel->set('pgsql_host', PROJECT_DB_PGSQL_HOST);
             $this->oModel->set('pgsql_dbname', PROJECT_DB_PGSQL_DBNAME);
             $this->oModel->set('pgsql_username', PROJECT_DB_PGSQL_USERNAME);
@@ -63,7 +64,9 @@ class Database extends \Flake\Core\Controller {
                 if (file_exists(PROJECT_PATH_SPECIFIC . "config.system.php")) {
                     @unlink(PROJECT_PATH_SPECIFIC . "config.system.php");
                 }
-                touch(PROJECT_PATH_SPECIFIC . '/INSTALL_DISABLED');
+                if (!touch(PROJECT_PATH_SPECIFIC . '/INSTALL_DISABLED')) {
+                    exit('<h1>Error - Insufficient permissions on the configuration folder</h1><p>The database was configured, but Ba&iuml;kal could not create <strong>' . htmlspecialchars(PROJECT_PATH_SPECIFIC) . 'INSTALL_DISABLED</strong>, which is required to close the install wizard. Please make the <strong>Specific/</strong> folder writable and reload this page.</p>');
+                }
 
                 if (defined("BAIKAL_CONFIGURED_VERSION")) {
                     $oStandardConfig = new \Baikal\Model\Config\Standard();
@@ -81,7 +84,6 @@ class Database extends \Flake\Core\Controller {
     }
 
     function render() {
-        $sBigIcon = "glyph2x-magic";
         $sBaikalVersion = BAIKAL_VERSION;
 
         $oView = new \BaikalAdmin\View\Install\Database();
@@ -109,14 +111,14 @@ class Database extends \Flake\Core\Controller {
         try {
             # Asserting DB file is writable
             if (file_exists($sFile) && !is_writable($sFile)) {
-                $sMessage = "DB file is not writable. Please give write permissions on file <span style='font-family: monospace'>" . $sFile . "</span>";
+                $sMessage = "DB file is not writable. Please give write permissions on file <span style='font-family: monospace'>" . htmlspecialchars($sFile) . "</span>";
                 $oForm->declareError($oMorpho->element("sqlite_file"), $sMessage);
 
                 return false;
             }
             # Asserting DB directory is writable
             if (!is_writable(dirname($sFile))) {
-                $sMessage = "The <em>FOLDER</em> containing the DB file is not writable, and it has to.<br />Please give write permissions on folder <span style='font-family: monospace'>" . dirname($sFile) . "</span>";
+                $sMessage = "The <em>FOLDER</em> containing the DB file is not writable, and it has to.<br />Please give write permissions on folder <span style='font-family: monospace'>" . htmlspecialchars(dirname($sFile)) . "</span>";
                 $oForm->declareError($oMorpho->element("sqlite_file"), $sMessage);
 
                 return false;
@@ -156,7 +158,7 @@ class Database extends \Flake\Core\Controller {
         } catch (\Exception $e) {
             $oForm->declareError(
                 $oMorpho->element("sqlite_file"),
-                "Baïkal was not able to establish a connexion to the SQLite database as configured.<br />SQLite says: " . $e->getMessage() . (string) $e
+                "Baïkal was not able to establish a connection to the SQLite database as configured.<br />SQLite says: " . $e->getMessage() . (string) $e
             );
         }
     }
@@ -170,13 +172,15 @@ class Database extends \Flake\Core\Controller {
         $sDbname = $oMorpho->element("mysql_dbname")->value();
         $sUsername = $oMorpho->element("mysql_username")->value();
         $sPassword = $oMorpho->element("mysql_password")->value();
+        $sCaCert = $oMorpho->element("mysql_ca_cert")->value();
 
         try {
             $oDb = new \Flake\Core\Database\Mysql(
                 $sHost,
                 $sDbname,
                 $sUsername,
-                $sPassword
+                $sPassword,
+                $sCaCert
             );
 
             if (($aMissingTables = \Baikal\Core\Tools::isDBStructurallyComplete($oDb)) !== true) {
@@ -203,11 +207,12 @@ class Database extends \Flake\Core\Controller {
             return true;
         } catch (\Exception $e) {
             $oForm->declareError($oMorpho->element("backend"),
-                "Baïkal was not able to establish a connexion to the MySQL database as configured.<br />MySQL says: " . $e->getMessage());
+                "Baïkal was not able to establish a connection to the MySQL database as configured.<br />MySQL says: " . $e->getMessage());
             $oForm->declareError($oMorpho->element("mysql_host"));
             $oForm->declareError($oMorpho->element("mysql_dbname"));
             $oForm->declareError($oMorpho->element("mysql_username"));
             $oForm->declareError($oMorpho->element("mysql_password"));
+            $oForm->declareError($oMorpho->element("mysql_ca_cert"));
         }
     }
 
@@ -254,7 +259,7 @@ class Database extends \Flake\Core\Controller {
         } catch (\Exception $e) {
             $oForm->declareError(
                 $oMorpho->element("backend"),
-                "Baïkal was not able to establish a connexion to the PostgreSQL database as configured.<br />PostgreSQL says: " . $e->getMessage()
+                "Baïkal was not able to establish a connection to the PostgreSQL database as configured.<br />PostgreSQL says: " . $e->getMessage()
             );
 
             $oForm->declareError(
@@ -302,6 +307,7 @@ class Database extends \Flake\Core\Controller {
             $oMorpho->remove("mysql_dbname");
             $oMorpho->remove("mysql_username");
             $oMorpho->remove("mysql_password");
+            $oMorpho->remove("mysql_ca_cert");
         }
 
         if ($backend != 'pgsql') {
